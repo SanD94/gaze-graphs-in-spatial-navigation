@@ -111,19 +111,47 @@ y = [100,0,0;
     round(fractionRemainPer,1) - 9.2,9.2,round(fractionPer, 1)];
 
 
-figure(1)
-plotty1 = bar(y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
+% figure(1)
+% plotty1 = bar(y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
+% 
+% plotty1(1).FaceColor = [0.24,0.15,0.66];
+% plotty1(2).FaceColor = [0.01,0.72,0.80];
+% plotty1(3).FaceColor = [0.75,0.75,0.75];
+% 
+% ylim([-10,120])
+% 
+% 
+% figure(2)
+% x = 1;
+% y = [40,60];
+% 
+% plotty2 = bar(x,y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
+% 
+% plotty2(1).FaceColor = [0.01,0.72,0.80];
+% plotty2(2).FaceColor = [0.01,0.72,0.80];
+% 
+% ylim([-10,120])
 
-plotty1(1).FaceColor = [0.24,0.15,0.66];
-plotty1(2).FaceColor = [0.01,0.72,0.80];
-plotty1(3).FaceColor = [0.75,0.75,0.75];
+
+
+figure(3)
+x = 1;
+y = [26.7, 14.7, 58.6];
+
+
+plotty2 = bar(x,y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
+
+plotty2(1).FaceColor = [0.01,0.72,0.80];
+plotty2(2).FaceColor = [0.01,0.72,0.80];
+plotty2(3).FaceColor = [0.01,0.72,0.80];
 
 ylim([-10,120])
 
 
-figure(2)
+figure(4)
 x = 1;
-y = [40,60];
+y = [6.8,  93.2];
+
 
 plotty2 = bar(x,y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
 
@@ -131,6 +159,22 @@ plotty2(1).FaceColor = [0.01,0.72,0.80];
 plotty2(2).FaceColor = [0.01,0.72,0.80];
 
 ylim([-10,120])
+
+figure(5)
+x = 1;
+y = [7.9,  92.1];
+
+
+plotty2 = bar(x,y,'stacked');%,'FaceColor',[0.24,0.15,0.66; 0.14,0.63,0.90]);
+
+plotty2(1).FaceColor = [0.01,0.72,0.80];
+plotty2(2).FaceColor = [0.01,0.72,0.80];
+
+ylim([-10,120])
+
+
+
+
 
 
 
