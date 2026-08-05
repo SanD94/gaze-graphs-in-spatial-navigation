@@ -45,6 +45,7 @@
 #      diagnostics are printed to the console; diagnostic **plots are displayed
 #      on screen but not saved automatically** (feel free to add `ggsave()` calls
 #      if you need to store them).
+#   4. Ridge regularized regression with LOOCV
 #
 #   Inputs
 #   ------
@@ -105,32 +106,34 @@ library(scico)
 library(Matrix)
 library(lme4)
 library(performance)
-
+library(caret)
+library(glmnet)
 
 ################################################################################
 ##################### adjust following variables
 
-savepath <- "E:\\WestbrookProject\\Spa_Re\\control_group\\Analysis\\P2B_controls_analysis\\"
+savepath <- "...\\Analysis\\P2B_controls_analysis\\"
 setwd(savepath)
 
 # load FRS overview
-dataFRS <- read.csv("E:/WestbrookProject/Spa_Re/control_group/Analysis/P2B_controls_analysis/overview_FRS_Data.csv")
+dataFRS <- read.csv(".../Analysis/P2B_controls_analysis/overview_FRS_Data.csv")
 
 
 # load gaze measure overview
-gazeMeasures <- read.csv("E:/WestbrookProject/Spa_Re/control_group/Analysis/non-graph-measures/overviewGazeMeasures.csv")
+gazeMeasures <- read.csv(".../Analysis/non-graph-measures/overviewGazeMeasures.csv")
 gazeMeasures$Participants <- as.factor(gazeMeasures$Participants)
 
 
 # load graph measure overview
-dataGraphMeasures <- read.csv("E:/WestbrookProject/Spa_Re/control_group/Analysis/P2B_controls_analysis/performance_graph_properties_analysis/overviewGraphMeasures.csv")
+dataGraphMeasures <- read.csv(".../Analysis/P2B_controls_analysis/performance_graph_properties_analysis/overviewGraphMeasures.csv")
 
 dataGraphMFRS <- cbind(dataGraphMeasures, dataFRS[, c(2,5,8)])
 dataGraphMFRS$Participants <- as.factor(dataGraphMFRS$Participants)
 
 # load full performance data frame
-dataP2B <- read.csv("E:/WestbrookProject/Spa_Re/control_group/Analysis/P2B_controls_analysis/overviewTable_P2B_Prep_complete.csv")
+dataP2B <- read.csv(".../Analysis/P2B_controls_analysis/overviewTable_P2B_Prep_complete.csv")
 dataP2B$SubjectID <- as.factor(dataP2B$SubjectID)
+
 
 
 ################################################################################
@@ -170,6 +173,7 @@ modelFRS <- lm(meanPerformance ~ Mean_egocentric_global + Mean_survey +
                  Mean_cardinal  ,data = dataGraphMFRS)
 summary(modelFRS)
 
+
 # individual regressions
 
 modelFRS2 <- lm(meanPerformance ~ Mean_egocentric_global ,data = dataGraphMFRS)
@@ -182,6 +186,8 @@ summary(modelFRS3)
 
 modelFRS4 <- lm(meanPerformance ~ Mean_cardinal,data = dataGraphMFRS)
 summary(modelFRS4)
+
+
 
 ################################################################################
 # general gaze metric modeling
@@ -362,7 +368,63 @@ fullR2 - summary(modelGGraph6)[["r.squared"]]
 
 
 
+#####################################################
 
+
+# do ridge regularized regression with LOOCV
+
+
+x <- model.matrix(
+  meanPerformance ~ nrViewedHouses + nrEdges + density + diameter +
+  hierarchyIndex,
+  data = dataGraphMFRS
+)[, -1]
+
+y <- dataGraphMFRS$meanPerformance
+
+set.seed(123)
+
+
+
+cv_ridge <- cv.glmnet(
+  x,
+  y,
+  alpha = 0,                    # Ridge regression
+  nfolds = nrow(x),            # LOOCV
+  standardize = TRUE,
+  keep = TRUE,
+  grouped = FALSE
+)
+
+
+
+plot(cv_ridge)
+
+
+cv_ridge$lambda.min
+
+coef(cv_ridge, s = "lambda.min")
+
+
+pred <- predict(cv_ridge,
+                newx = x,
+                s = "lambda.min")
+R2 <- 1 - sum((y - pred)^2) /
+  sum((y - mean(y))^2)
+
+R2
+
+pred_cv <- cv_ridge$fit.preval[, which(cv_ridge$lambda == cv_ridge$lambda.min)]
+
+R2_cv <- 1 - sum((y - pred_cv)^2) /
+  sum((y - mean(y))^2)
+
+R2_cv
+
+
+RMSE_cv <- sqrt(mean((y - pred_cv)^2))
+
+RMSE_cv
 
 
 
