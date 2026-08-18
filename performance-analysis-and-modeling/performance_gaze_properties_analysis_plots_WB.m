@@ -74,12 +74,12 @@ clear all;
 
 %% adjust the following variables: 
 
-savepath = 'E:\WestbrookProject\Spa_Re\control_group\Analysis\non-graph-measures\';
+savepath = '...\Analysis\non-graph-measures\';
 
-cd 'E:\WestbrookProject\Spa_Re\control_group\Analysis\P2B_controls_analysis\performance_graph_properties_analysis\';
+cd '...\Analysis\P2B_controls_analysis\performance_graph_properties_analysis\';
 
 
-gazePath = 'E:\WestbrookProject\Spa_Re\control_group\Pre-processsing_pipeline\gazes_vs_noise\';
+gazePath = '...\Pre-processsing_pipeline\gazes_vs_noise\';
 
 
 PartList = [1004 1005 1008 1010 1011 1013 1017 1018 1019 1021 1022 1023 1054 1055 1056 1057 1058 1068 1069 1072 1073 1074 1075 1077 1079 1080];
