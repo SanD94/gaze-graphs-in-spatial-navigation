@@ -1,4 +1,28 @@
-**READ ME: script overview and instructions:**
+# Gaze graphs in spatial navigation — VReGTrET analysis fork
+
+This is a fork of [JasminLWalter/gaze-graphs-in-spatial-navigation](https://github.com/JasminLWalter/gaze-graphs-in-spatial-navigation), based on [the upstream snapshot at `d06bd1c`](https://github.com/JasminLWalter/gaze-graphs-in-spatial-navigation/commit/d06bd1c8dbf72842ef610c505160eb0f79a86d12). The upstream repository accompanies:
+
+> Walter, J. L., Schmidt, V., König, S. U., & König, P. (2026). Gaze graphs in spatial navigation: visual behavior during free exploration explains individual differences in navigation performance. *Frontiers in Virtual Reality*, 7, 1783918. [doi:10.3389/frvir.2026.1783918](https://doi.org/10.3389/frvir.2026.1783918). [Archived software](https://doi.org/10.5281/zenodo.17458196).
+
+The [upstream preprocessing pipeline](pre-processing-pipeline/) was used to preprocess the eye-tracking data collected for the two VReGTrET publications: the simulated-scotoma study and the glaucoma patient study. This fork adds their R analyses of dwell time and node degree centrality (NDC), adapted from the VReGTrET `raw_gaze_analysis` pipeline. The additions contain analysis code only, with no study data, participant identifiers, or participant-to-cohort mappings.
+
+## Run the VReGTrET analyses
+
+Install the R packages `dplyr`, `readr`, `purrr`, `lme4`, `broom.mixed`, `performance`, and `emmeans`. Run from the repository root, substituting paths to your authorized local CSVs and private output directories:
+
+```sh
+Rscript gaze-analysis/run_analysis.R scotoma /path/to/dwell.csv /path/to/nodes.csv /path/to/scotoma-output
+Rscript gaze-analysis/run_analysis.R glaucoma /path/to/dwell.csv /path/to/nodes.csv /path/to/glaucoma-output
+```
+
+Both CSVs are downstream exports, not raw eye-tracking files. Each needs `PID` (a local pseudonymous key for the random intercept), `hitObjectColliderName`, `inside` (`0` for outside, `1` for inside), and `category`. The dwell CSV also needs `median_clusterDuration` in seconds; the node CSV needs `connections`.
+
+- **Simulated scotoma:** `category` must be `control`, `peripheral`, or `central`.
+- **Glaucoma:** `category` must be `control` or `glaucoma`. Correct any legacy cohort labels locally in **both** input CSVs before running. As in VReGTrET, the glaucoma dwell model uses rows with median dwell strictly below 4 seconds.
+
+The runner fits inverse-link Gamma models for median dwell time and log-link Poisson models for NDC, with random intercepts for participant and building. For NDC it averages connection counts within participant, group, building, and region, then keeps positive means. For each outcome it writes aggregate CSVs with fixed-effect coefficients, nested likelihood-ratio comparisons, model diagnostics, estimated marginal means, and Tukey-adjusted pairwise contrasts. It does not export row-level inputs or fitted model objects. Keep study inputs and outputs out of Git.
+
+## Original upstream script overview and instructions
 
 This repository contains the scripts and files to replicate all
 processing and analysis steps of the publication “Gaze Graphs in spatial
