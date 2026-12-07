@@ -32,8 +32,11 @@ read_gaze_data <- function(path, group_levels, outcome_columns) {
         )
 }
 
-run_analysis <- function(dwell_path, node_path, output_dir, group_levels) {
+run_analysis <- function(dwell_path, node_path, output_dir, group_levels, dwell_limit = Inf) {
     dwell <- read_gaze_data(dwell_path, group_levels, "median_clusterDuration")
+    if (is.finite(dwell_limit)) {
+        dwell <- dwell %>% filter(median_clusterDuration < dwell_limit)
+    }
     node <- read_gaze_data(node_path, group_levels, "connections") %>%
         group_by(PID, group, hitObjectColliderName, building_location) %>%
         summarize(mean_connections = mean(connections), .groups = "drop") %>%
@@ -100,9 +103,14 @@ fit_and_export <- function(data, response, family, outcome, output_dir) {
 }
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 4L || args[1] != "scotoma") {
-    stop("Usage: Rscript gaze-analysis/run_analysis.R scotoma <dwell.csv> <nodes.csv> <output-dir>",
+if (length(args) != 4L || !args[1] %in% c("scotoma", "glaucoma")) {
+    stop("Usage: Rscript gaze-analysis/run_analysis.R <scotoma|glaucoma> <dwell.csv> <nodes.csv> <output-dir>",
          call. = FALSE)
 }
 
-run_analysis(args[2], args[3], args[4], c("control", "peripheral", "central"))
+if (args[1] == "glaucoma") {
+    # Use privately corrected cohort labels already present in each CSV.
+    run_analysis(args[2], args[3], args[4], c("control", "glaucoma"), dwell_limit = 4)
+} else {
+    run_analysis(args[2], args[3], args[4], c("control", "peripheral", "central"))
+}
